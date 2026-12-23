@@ -8,7 +8,7 @@ DIY HEPA air purifier: a Xiaomi Mi 1/2/2S/3 filter (or a clone) under a printed 
 uv run python -m purificador.build
 ```
 
-This writes print-oriented `out/*.stl` and `out/*.step`, preview PNGs, two assembly sections (`out/section_*.png`), the named-part assembly `out/assembly.step` (for Claude 3D Builds, with `3d-builds-brief.md` as the prompt) and `viewer/models/models.json` for the 3D viewer. It fails if any part is not a single valid solid, exceeds the 250 mm bed, or overlaps a bought part.
+This writes print-oriented `out/*.stl` and `out/*.step`, preview PNGs, two assembly sections (`out/section_*.png`), the named-part assembly `out/assembly.step` (for Claude 3D Builds, with `3d-builds-brief.md` as the prompt) and `viewer/models/models.json` for the 3D viewer. It fails if any part is not a single valid solid, exceeds the 250 mm bed, or collides with another part. It also measures the solids against the brief and lists what still has to be confirmed.
 
 All dimensions are in `src/purificador/params.py`.
 
@@ -38,6 +38,16 @@ Print a test strip first: a fan corner, an insert boss and the jack hole.
 | knob | top face down | no supports |
 
 Four walls, 20 % gyroid infill. About 590 g in total.
+
+### Proposal: a head that prints without supports
+
+`head_deck` and `skirt_ring` replace `head`; every other part stays the same. The head is cut at the floor's underside (z = 15), so both pieces print with their wide flat face on the bed. Parameters are in `SplitHead`.
+
+- Extra hardware: 6 M3 inserts in the ring and 6 M3×8 screws, driven from inside the bays before the electronics go in.
+- Run a thin bead of silicone around the joint, or room air can pass the side seal through the seam.
+- Each fan screw pierces a 0.3 mm skin on its first use.
+
+The build exports both versions (`out/assembly.step` and `out/assembly_split.step`). To compare them, serve the viewer with `python -m http.server -d viewer`.
 
 ## Assembly
 

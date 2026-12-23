@@ -3,149 +3,129 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Purifier head model</title>
+<title>Purifier head proposal</title>
+<meta name="claude:search" content="3D comparison of two versions of a printed HEPA air purifier enclosure: the current one-piece head and a two-piece head that prints without supports. Orbit, explode and cut both models side by side, see them as they sit on the printer, and read the section drawings, size checks, collision checks and list of weak points. White technical drawing sheet with blue and red parts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a calm engineering plate, measured and plain.
-   IDEA: a technical drawing sheet with the model as its large figure.
-   PICTURE: the live 3D assembly, explodable and cut open.
-   COLOUR and TYPE: white sheet, ink, prussian for printed parts, carmine accent; Literata.
-   LAYOUT: figure left at ~65%, narrow notes column right; stacked under 900px. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#5a6270,#9aa3b2);--line:light-dark(#d9dde4,#2a2f38);--prussian:#0b4f8a;--carmine:#c1121f;--panel:light-dark(#f6f7f9,#161a21)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#565e6c,#9aa3b2);--line:light-dark(#d9dde4,#2a2f38);--blue:light-dark(#0b4f8a,#6fb0ea);--red:light-dark(#c1121f,#ff6b72);--panel:light-dark(#f3f5f8,#161a21);--filter:light-dark(#cddceb,#2b3d50);--fan:light-dark(#6b6f78,#7d828c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
-.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
-h1{font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:600;margin:0 0 6px;text-wrap:balance}
-.sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
-.sheet{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:24px;align-items:start}
-.fig{position:relative;height:min(72vh,640px);min-height:380px;border:1px solid var(--line);border-radius:6px;background:var(--panel);overflow:hidden}
-.fig canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
-#status{position:absolute;left:14px;bottom:12px;font-size:13px;color:var(--mute)}
-.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:12px}
-.controls label{display:flex;gap:8px;align-items:center;font-size:15px;min-height:44px;cursor:pointer}
-input[type=checkbox]{width:20px;height:20px;accent-color:var(--prussian)}
-input[type=range]{width:160px;accent-color:var(--prussian)}
-aside h2{font-size:20px;font-weight:600;margin:0 0 8px}
-aside section{border-top:1px solid var(--line);padding:14px 0}
-aside section:first-child{border-top:0;padding-top:0}
-table{border-collapse:collapse;width:100%;font-size:14px}
-td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.key{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:baseline}
-.warn{border-left:3px solid var(--carmine);padding:8px 12px;background:var(--panel);font-size:15px}
-ul{padding-left:18px;margin:6px 0}li{margin:3px 0}
-@media(max-width:900px){.sheet{grid-template-columns:1fr}.fig{height:60vh}}
+main{max-width:1240px;margin:auto;padding:clamp(20px,3vw,40px) max(3vw,16px)}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.08;font-weight:600;margin:0 0 10px;text-wrap:balance}
+h2{font-size:26px;line-height:1.15;font-weight:600;margin:0 0 12px;text-wrap:balance}
+h3{font-size:18px;font-weight:600;margin:0 0 4px}
+p{margin:0 0 12px;max-width:70ch}a{color:var(--blue)}
+section{padding-top:clamp(32px,5vw,60px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#fig{position:relative;height:min(66vh,600px);min-height:400px;border:1px solid var(--line);background:var(--panel);overflow:hidden;margin-top:18px}
+#fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.tag{position:absolute;top:12px;font-weight:600;font-size:16px;line-height:1.3;pointer-events:none;max-width:46%}
+.tag small{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+#t2{left:calc(50% + 14px)}#t1{left:14px}
+#fig::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid var(--line)}
+#status{position:absolute;left:14px;bottom:12px;font-size:14px;color:var(--mute)}
+.controls{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;margin-top:10px}
+.controls label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}input[type=range]{width:170px;accent-color:var(--blue)}
+.controls button{font:inherit;min-height:44px;padding:0 16px;border:1px solid var(--blue);background:none;color:var(--blue);cursor:pointer}
+.controls button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
+.seg{display:flex}.seg button+button{border-left:0}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media(max-width:640px){#fig{height:680px}#fig::after{left:0;right:0;top:50%;bottom:auto;border:0;border-top:1px solid var(--line)}.tag{max-width:90%}#t2{left:14px;top:calc(50% + 12px)}}
 </style>
 </head>
-<body>
-<div class="band">
-<h1>Purifier head: one printed unit holds fan, ESP32 and controls</h1>
-<p class="sub">Xiaomi Mi 2/3 filter (Ø200 × 293 mm) capped by a Ø224 mm head with the 140 mm fan in a sealed pocket and four electronics bays around it. Drag to orbit, scroll to zoom.</p>
-<div class="sheet">
-<div>
-<div class="fig" id="fig"><div id="status">Loading models…</div></div>
+<body><main>
+<h1>Splitting the head at the floor removes its supports</h1>
+<p>The head becomes a deck and a skirt ring, held together with six M3 screws. Both print with the wide flat face on the bed. The outside shape, the seals and every fit stay the same.</p>
+<div id="fig"><div class="tag" id="t1">Current<small id="s1">one-piece head</small></div><div class="tag" id="t2">Proposal<small id="s2">deck and skirt ring</small></div><div id="status">Loading models…</div></div>
 <div class="controls">
-<label>Explode <input type="range" id="explode" min="0" max="1" step="0.01" value="0"></label>
-<label><input type="checkbox" id="cut"> Cut in half</label>
-<label><input type="checkbox" id="bought" checked> Bought parts</label>
-<label><input type="checkbox" id="filter" checked> Filter</label>
+<div class="seg" role="group" aria-label="View"><button id="v-asm" aria-pressed="true">Assembled</button><button id="v-print" aria-pressed="false">On the printer</button></div>
+<label for="explode">Explode <input type="range" id="explode" min="0" max="1" step="0.01" value="0.55"></label>
+<label for="cut"><input type="checkbox" id="cut"> Cut in half</label>
+<label for="bought"><input type="checkbox" id="bought" checked> Bought parts</label>
+<label for="filter"><input type="checkbox" id="filter" checked> Filter</label>
 </div>
+
+<section>
+<style>
+.bars{display:grid;gap:14px;max-width:820px}.bars div{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:4px 16px;align-items:center}
+.bars i{display:block;height:26px;background:var(--red)}.bars i.b{background:var(--blue)}.bars span{display:flex;gap:10px;align-items:center;white-space:nowrap}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px 40px;margin-top:24px}ul{margin:0;padding-left:20px}li{margin:6px 0}
+@media(max-width:600px){.bars div{grid-template-columns:1fr}}
+</style>
+<h2>What the split changes</h2>
+<p>Downward-facing area steeper than 45°, in print orientation:</p>
+<div class="bars" id="bars"></div>
+<div class="two">
+<div><h3>Better</h3><ul>
+<li>The fan seat and perfboard standoffs print as clean top surfaces instead of on supports.</li>
+<li>What is left hanging is short bridges: the Ø10 screw-head recesses, the Ø8.2 jack hole and the tops of the vent slots.</li>
+<li>If the filter's diameter turns out different, only the skirt ring is reprinted, not the whole head.</li></ul></div>
+<div><h3>Cost</h3><ul>
+<li>Six more M3 inserts and six M3 × 8 screws, and <span id="extra"></span> g more PETG if solid.</li>
+<li>A visible seam around the outside, 15 mm up from the rim.</li>
+<li>The joint needs a thin bead of silicone. Without it, room air can pass the side seal through the seam.</li>
+<li>Each fan screw first has to pierce a 0.3 mm skin that lets the recess bridge.</li></ul></div>
 </div>
-<aside>
-<section>
-<p class="warn">Nominal dimensions. Measure the filter, OLED, encoder, ESP32 and DC jack when they arrive, then rebuild before printing.</p>
 </section>
+
 <section>
-<h2>Printed parts (PETG)</h2>
-<table>
-<thead><tr><th>Part</th><th>Size, mm</th><th>Solid g</th></tr></thead>
-<tbody id="parts"><tr><td colspan="3">Loading…</td></tr></tbody>
-</table>
+<style>
+.sec{overflow-x:auto}.sec svg{display:block;width:100%;min-width:640px;height:auto;background:var(--panel);border:1px solid var(--line)}
+.sec text{font:600 6px Literata,Georgia,serif;fill:var(--ink)}.cap{font-weight:600;margin:14px 0 6px}
+</style>
+<h2>Section through the middle of the head</h2>
+<div class="controls"><div class="seg" role="group" aria-label="Section direction"><button id="x-xz" aria-pressed="true">Left to right</button><button id="x-yz" aria-pressed="false">Front to back</button></div></div>
+<p class="cap">Current</p><div class="sec"><svg id="sec1" viewBox="-122 -76 244 98" role="img" aria-label="Section of the current head"></svg></div>
+<p class="cap">Proposal, skirt ring in red</p><div class="sec"><svg id="sec2" viewBox="-122 -76 244 98" role="img" aria-label="Section of the proposed head"></svg></div>
 </section>
+
 <section>
-<h2>Bays around the fan</h2>
-<table><tbody id="bays"></tbody></table>
-</section>
-<section>
-<h2>Seals and fasteners</h2>
-<ul>
-<li>EVA 12×3 on the skirt's inner wall: radial seal on the filter rim.</li>
-<li>EVA 12×3 under the floor, between the fan hole and the screw heads: face seal.</li>
-<li>No gasket under the fan: the walled pocket makes any leak recirculate clean air.</li>
-<li>4× fan screws 5×10 from below through Ø5.4 holes, heads recessed into the floor.</li>
-<li>The head sits on the filter by weight; lift it off to change the filter. The cord clips into the base.</li>
-<li>Lid: 4× M3×6 into M3×D5×L4 inserts. ESP32 perfboard: 2× M3×6.</li>
-</ul>
-</section>
-</aside>
+<style>
+.find{display:grid;gap:0}.find article{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:4px 32px;padding:18px 0;border-top:1px solid var(--line)}
+.find h3{text-wrap:balance}.find p{margin:0 0 6px}@media(max-width:760px){.find article{grid-template-columns:1fr}}
+</style>
+<h2>Weak points, most serious first</h2>
+<div class="find">
+<article><h3>The head is too light to seat its EVA seals</h3><div><p>The head with its fan weighs about 0.7 kg, or 7 N. Soft EVA foam (30 kg/m³) needs about 30 kPa to compress by 25% (<a href="https://cdn.shopify.com/s/files/1/2458/6983/files/EVA30_Spec_Sheet.pdf">data sheet</a>). Over the flat ring's 54 cm² that is roughly 160 N, or 16 kg. The fan's suction adds about 1 N.</p><p>The side ring makes it worse. Squeezed by 1 mm, its friction can be tens of newtons, so the head may hang on it before the flat ring touches.</p><p><b>Try first:</b> print only the skirt ring and test it on the filter with your tape. If it sticks, use a hollow D-profile or open-cell foam for the flat ring, and make the side ring barely touch.</p></div></article>
+<article><h3>The knob hits the encoder's threaded collar</h3><div><p>A typical EC11 encoder has a Ø7 collar 7 mm long and a 20 mm shaft. Through a 3 mm lid, the collar stands 4 mm proud, and the knob starts 1.5 mm above the lid with a Ø6.3 bore. The nut needs room too.</p><p><b>Fix:</b> a wide counterbore under the knob, sized once you measure the collar, nut, shaft length and the length of the flat.</p></div></article>
+<article><h3>The fan screw heads have no clearance</h3><div><p>The recess is Ø10 and so is the head. Printed holes usually come out slightly small. Measure the heads. The recess can't grow much, because the flat seal starts right at its edge.</p></div></article>
+<article><h3>The grille can be pressed into the fan</h3><div><p>Six spokes, 1.8 mm wide and 3 mm thick, carry the centre disc. A hand pressing with 2 kg could bend it by about 3.5 mm, and there are 4 mm above the fan frame. This estimate ignores the help from the rings. Twelve spokes would halve it.</p></div></article>
+<article><h3>The cord has no room to turn at the base</h3><div><p>The clip's channel runs down to the underside of the base, so the cord must bend sharply right at the table. Stop the channel about 8 mm higher, with a 45° underside so it still prints without supports.</p></div></article>
+<article><h3>Only glue holds the OLED</h3><div><p>Its frame is open at the back. Two small printed clips or a screwed bar would make it removable. Also measure where the lit area sits on the board, since the window assumes it is centred.</p></div></article>
+<article><h3>Lifting the head pulls on the cord</h3><div><p>The cord is clipped to the base and plugged into the head. Leave a loop of slack at the back, or unplug it before each filter change.</p></div></article>
+<article><h3>The lid screws stand proud</h3><div><p>The recess is 1 mm deep and an M3 pan head is about 2.4 mm tall, so about 1.4 mm shows. This is only cosmetic.</p></div></article>
 </div>
-</div>
+</section>
+
+<section>
+<style>
+.stat{font-size:20px;margin-bottom:16px}table{border-collapse:collapse;width:100%;max-width:820px;font-size:15px}th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}tr.bad td{color:var(--red);font-weight:600}details{margin-top:16px}summary{cursor:pointer;min-height:44px;color:var(--blue)}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+<h2>Sizes and collisions</h2>
+<p class="stat" id="sizeline"></p>
+<p>The one mismatch is the grille slot. The script fits a whole number of slots between the centre disc and the edge, which gives 4.3 mm. A centre disc of Ø36.8 instead of Ø40 would give exactly 4.5.</p>
+<p id="hitline"></p>
+<div id="near"></div>
+<details><summary>All measured sizes</summary><table><thead><tr><th>Part</th><th>Size</th><th class="n">Brief</th><th class="n">Measured</th></tr></thead><tbody id="sizes"></tbody></table></details>
+</section>
+
+<section>
+<h2>Not ready to print yet</h2>
+<p>These sizes are still nominal. The filter, the encoder and the fan screws come first because they can change the shape.</p>
+<ul><li>Filter: outside diameter, height, solid top rim (at least 12 mm) and whether the bottom is closed</li><li>Encoder: collar, nut, shaft and flat lengths</li><li>Fan screws: head diameter and height</li><li>EVA tape: how much it gives under a 0.7 kg load</li><li>OLED, DC jack, ESP32, perfboard, inserts and feet</li></ul>
+</section>
+</main>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 {
-const PETG_G_PER_CM3 = 1.27;
-const howToPrint = {
-  head: "upside down, supports on plate",
-  lid: "top face down",
-  base: "as is",
-  knob: "top face down",
-};
-const bays = [
-  ["Left", "ESP32 on 58 × 30 perfboard, 2 standoffs"],
-  ["Front", "OLED window and encoder, both through the lid"],
-  ["Back", "DC jack, MP1584, polyfuse, capacitors"],
-  ["Right", "walled off and vented: SenseAir S8 (CO₂). PM2.5 goes in an external pod"],
-];
-document.getElementById("bays").innerHTML = bays.map(([b, t]) => `<tr><td>${b}</td><td>${t}</td></tr>`).join("");
-
-const THREE = await import("three");
-const { OrbitControls } = await import("three/addons/controls/OrbitControls.js");
-
-const fig = document.getElementById("fig");
-const status = document.getElementById("status");
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.localClippingEnabled = true;
-fig.prepend(renderer.domElement);
-
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(35, 1, 1, 5000);
-camera.up.set(0, 0, 1);
-camera.position.set(520, -620, 380);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 0, -90);
-controls.enableDamping = true;
-
-scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.4));
-const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-sun.position.set(300, -400, 600);
-scene.add(sun);
-
-const cutPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
-const models = [
-  { name: "head", colour: 0x0b4f8a, group: "printed", lift: 0 },
-  { name: "lid", colour: 0x3f7fc0, group: "printed", lift: 90 },
-  { name: "knob", colour: 0xc1121f, group: "printed", lift: 120 },
-  { name: "base", colour: 0x0b4f8a, group: "printed", lift: -80 },
-  { name: "filter", colour: 0x9fc3e6, group: "filter", lift: -40, opacity: 0.55 },
-  { name: "fan", colour: 0x444444, group: "bought", lift: 45 },
-  { name: "perfboard", colour: 0x2e8b57, group: "bought", lift: 60 },
-  { name: "esp32", colour: 0x1f1f1f, group: "bought", lift: 60 },
-  { name: "oled", colour: 0xe0a000, group: "bought", lift: 75 },
-  { name: "encoder", colour: 0x8a2a2a, group: "bought", lift: 75 },
-  { name: "jack", colour: 0x8a5a2b, group: "bought", lift: 30 },
-  { name: "s8", colour: 0x6b4c9a, group: "bought", lift: 30 },
-];
-
-function decode(b64, Type) {
-  const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-  return new Type(bytes.buffer);
-}
-
+const $ = id => document.getElementById(id);
+const status = $("status");
 const response = await fetch("models/models.json");
-const total = Number(response.headers.get("Content-Length")) || 0;
 const reader = response.body.getReader();
 const chunks = [];
 let received = 0;
@@ -154,55 +134,191 @@ for (;;) {
   if (done) break;
   chunks.push(value);
   received += value.length;
-  status.textContent = `Loading models… ${Math.round(received / 1024)} KB${total ? ` of ${Math.round(total / 1024)} KB` : ""}`;
+  status.textContent = `Loading models… ${Math.round(received / 1024)} KB`;
 }
-const { meshes, parts } = JSON.parse(new TextDecoder().decode(await new Blob(chunks).arrayBuffer()));
-document.getElementById("parts").innerHTML = parts.map(p => {
-  const name = p.name[0].toUpperCase() + p.name.slice(1);
-  return `<tr><td>${name}<br><small style="color:var(--mute)">${howToPrint[p.name] ?? ""}</small></td><td class="n">${p.size_mm.join(" × ")}</td><td class="n">${Math.round(p.volume_cm3 * PETG_G_PER_CM3)}</td></tr>`;
-}).join("");
-for (const m of models) {
-  const data = meshes[m.name];
-  if (!data) continue;
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(decode(data.positions, Float32Array), 3));
-  geometry.setIndex(new THREE.BufferAttribute(decode(data.indices, Uint32Array), 1));
-  geometry.computeVertexNormals();
-  const material = new THREE.MeshStandardMaterial({
-    color: m.colour, roughness: 0.6, metalness: 0.05, side: THREE.DoubleSide,
-    transparent: !!m.opacity, opacity: m.opacity ?? 1, clippingPlanes: [],
+const data = JSON.parse(await new Blob(chunks).text());
+
+// Words and tables, built with textContent
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const part = Object.fromEntries(data.parts.map(p => [p.name, p]));
+const overhangs = [["Current head", part.head, ""], ["Proposed deck", part.head_deck, "b"], ["Proposed ring", part.skirt_ring, "b"]];
+for (const [name, p, cls] of overhangs) {
+  const row = el("div"), bar = el("i", null, cls), val = el("span");
+  bar.style.width = `max(3px, ${p.overhang_cm2 / part.head.overhang_cm2 * 78}%)`;
+  val.append(bar, el("b", `${p.overhang_cm2 < 10 ? p.overhang_cm2 : Math.round(p.overhang_cm2)} cm²`));
+  row.append(el("div", name), val);
+  $("bars").append(row);
+}
+$("extra").textContent = Math.round((part.head_deck.volume_cm3 + part.skirt_ring.volume_cm3 - part.head.volume_cm3) * 1.27);
+$("sizeline").textContent = `${data.sizes.filter(s => s.ok).length} of ${data.sizes.length} sizes measured on the model match the brief.`;
+for (const s of data.sizes) {
+  const tr = el("tr", null, s.ok ? "" : "bad");
+  tr.append(el("td", s.part), el("td", s.what), el("td", s.brief, "n"), el("td", s.measured, "n"));
+  $("sizes").append(tr);
+}
+const { current: now, proposal } = data.collisions;
+$("hitline").textContent = `Every pair of parts was tested, ${now.pairs} in the current design and ${proposal.pairs} in the proposal, with the seals and screws added. The only unintended overlap in both is the knob against the encoder's collar. Both versions keep the bays closed off from the filter.`;
+const names = { seal_face: "flat seal", seal_side: "side seal", fan_screws: "fan screw heads", lid_screws: "lid screw tips", perfboard_screws: "perfboard screws", encoder_shaft: "encoder collar", ring_screws: "ring screws", ring: "skirt ring" };
+const tight = proposal.near.filter(n => n.mm < 0.4);
+$("near").append(el("p", "Tightest gaps: " + tight.map(n => `${names[n.a] ?? n.a} to ${names[n.b] ?? n.b}, ${n.mm} mm`).join("; ") + "."));
+
+// Section drawings
+const fill = { head: "--blue", deck: "--blue", lid: "--blue", base: "--blue", ring: "--red", filter: "--filter", seal_face: "--ink", seal_side: "--ink" };
+const NS = "http://www.w3.org/2000/svg";
+const labels = {
+  xz: [["fan", 0, 34], ["filter", -86, -12], ["filter", 86, -12], ["ESP32", -88, 37], ["CO₂", 83, 24.5], ["lid", 0, 58]],
+  yz: [["fan", 0, 34], ["filter", -86, -12], ["filter", 86, -12], ["OLED and encoder", -91, 26], ["DC jack", 92, 24], ["lid", 0, 58]],
+};
+function drawSection(axis) {
+  for (const [svg, key] of [[$("sec1"), "current"], [$("sec2"), "proposal"]]) {
+    svg.replaceChildren();
+    for (const name of data.designs[key]) {
+      const lines = data.sections[axis][name];
+      if (!lines?.length) continue;
+      const path = document.createElementNS(NS, "path");
+      path.setAttribute("d", lines.map(l => "M" + l.map(([a, z]) => `${a},${-z}`).join("L") + "Z").join(""));
+      path.setAttribute("fill-rule", "evenodd");
+      path.style.fill = `var(${fill[name] ?? "--fan"})`;
+      svg.append(path);
+    }
+    for (const [text, x, z] of labels[axis]) {
+      const t = document.createElementNS(NS, "text");
+      t.setAttribute("x", x); t.setAttribute("y", -z + 2); t.setAttribute("text-anchor", "middle");
+      if (["fan", "ESP32", "CO₂"].includes(text)) t.style.fill = "#fff";
+      t.textContent = text;
+      svg.append(t);
+    }
+  }
+  $("x-xz").setAttribute("aria-pressed", axis === "xz");
+  $("x-yz").setAttribute("aria-pressed", axis === "yz");
+}
+$("x-xz").onclick = () => drawSection("xz");
+$("x-yz").onclick = () => drawSection("yz");
+drawSection("xz");
+
+// 3D
+const THREE = await import("three");
+const { OrbitControls } = await import("three/addons/controls/OrbitControls.js");
+const fig = $("fig");
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.localClippingEnabled = true;
+renderer.setScissorTest(true);
+fig.prepend(renderer.domElement);
+const camera = new THREE.PerspectiveCamera(30, 1, 10, 6000);
+camera.up.set(0, 0, 1);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableZoom = false; // the page keeps the wheel; pinch and the buttons are not needed at this size
+controls.enablePan = false;
+
+const look = {
+  head: [0x2f7fc4, 0], deck: [0x2f7fc4, 0], ring: [0xd2303b, -55], lid: [0x5fa3dd, 170], knob: [0xd2303b, 215], base: [0x2f7fc4, -130],
+  filter: [0xb9d0e6, -90], fan: [0x5a5e67, 75], perfboard: [0x2e8b57, 60], esp32: [0x33363d, 85], oled: [0xe0a000, 135], encoder: [0x9a5b2b, 135],
+  encoder_shaft: [0xb9bdc6, 135], jack: [0x8a5a2b, 60], s8: [0x7a57ab, 60], seal_face: [0x15171c, -30], seal_side: [0x15171c, -55],
+  fan_screws: [0xb9bdc6, -30], lid_screws: [0xb9bdc6, 195], perfboard_screws: [0xb9bdc6, 110], ring_screws: [0xb9bdc6, 35],
+};
+const printed = new Set(["head", "deck", "ring", "lid", "knob", "base"]);
+const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const decode = (b64, Type) => new Type(Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer);
+const geometries = {};
+for (const [name, m] of Object.entries(data.meshes)) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(decode(m.positions, Float32Array), 3));
+  g.setIndex(new THREE.BufferAttribute(decode(m.indices, Uint32Array), 1));
+  const flat = g.toNonIndexed();
+  flat.computeVertexNormals();
+  geometries[name] = flat;
+}
+function light(scene) {
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8892a0, 2.2));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+  sun.position.set(250, -500, 700);
+  scene.add(sun);
+}
+// Back faces drawn flat and unlit read as the filled face of a cut.
+function solid(name, colour, vertexColors) {
+  const group = new THREE.Group();
+  const front = new THREE.MeshStandardMaterial({ color: vertexColors ? 0xffffff : colour, vertexColors: !!vertexColors, roughness: .65, side: THREE.FrontSide });
+  const back = new THREE.MeshBasicMaterial({ color: new THREE.Color(colour).multiplyScalar(.55), side: THREE.BackSide });
+  group.add(new THREE.Mesh(geometries[name], front), new THREE.Mesh(geometries[name], back));
+  group.userData = { name, mats: [front, back] };
+  return group;
+}
+const scenes = ["current", "proposal"].map(key => {
+  const assembled = new THREE.Scene(), bed = new THREE.Scene();
+  light(assembled); light(bed);
+  const parts = data.designs[key].map(n => { const s = solid(n, look[n][0]); assembled.add(s); return s; });
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(260, 260, 3), new THREE.MeshStandardMaterial({ color: 0xaab2bf, transparent: true, opacity: .28, depthWrite: false }));
+  const place = (name, flip, y, zMin) => {
+    const g = geometries[name], pos = g.attributes.position, nor = g.attributes.normal, col = new Float32Array(pos.count * 3);
+    const base = new THREE.Color(look.deck[0]), hot = new THREE.Color(0xff3b30);
+    for (let i = 0; i < pos.count; i++) {
+      const down = flip ? -nor.getZ(i) : nor.getZ(i), z = flip ? zMin - pos.getZ(i) : pos.getZ(i) - zMin;
+      (down < -.707 && z > .3 ? hot : base).toArray(col, i * 3);
+    }
+    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    const s = solid(name, look.deck[0], true);
+    if (flip) s.rotation.x = Math.PI;
+    s.position.set(0, y, flip ? zMin : -zMin);
+    const p = plate.clone(); p.position.set(0, y, -1.6);
+    bed.add(p, s);
+  };
+  if (key === "current") place("head", true, 0, 50);
+  else { place("deck", false, -105, 15); place("ring", true, 170, 15); }
+  return { assembled, bed, parts };
+});
+
+let printing = false;
+function frameCamera() {
+  const r = fig.getBoundingClientRect(), stacked = r.width <= 640;
+  const aspect = stacked ? r.width / (r.height / 2) : r.width / 2 / r.height;
+  camera.aspect = aspect; camera.updateProjectionMatrix();
+  const spread = $("explode").value * 1;
+  const tall = printing ? 560 : 400 + 350 * spread, wide = printing ? 330 : 260;
+  const dist = Math.max(tall, wide / aspect) / 2 / Math.tan(15 * Math.PI / 180) * 1.12;
+  controls.target.set(0, 0, printing ? 0 : -110 + 42 * spread);
+  const dir = printing ? new THREE.Vector3(.18, -.62, -.78) : camera.userData.dir ?? new THREE.Vector3(.42, -.85, .36);
+  camera.position.copy(controls.target).addScaledVector(dir.clone().normalize(), dist);
+  controls.update();
+  draw();
+}
+function draw() {
+  const w = fig.clientWidth, h = fig.clientHeight, stacked = w <= 640;
+  renderer.setSize(w, h, false);
+  scenes.forEach((s, i) => {
+    const box = stacked ? [0, i ? 0 : h / 2, w, h / 2] : [i * w / 2, 0, w / 2, h];
+    renderer.setViewport(...box); renderer.setScissor(...box);
+    renderer.render(printing ? s.bed : s.assembled, camera);
   });
-  m.mesh = new THREE.Mesh(geometry, material);
-  scene.add(m.mesh);
 }
-status.textContent = "";
-
-const explode = document.getElementById("explode");
-const cut = document.getElementById("cut");
-const bought = document.getElementById("bought");
-const filter = document.getElementById("filter");
-
-function apply() {
-  const e = Number(explode.value);
-  for (const m of models) {
-    if (!m.mesh) continue;
-    m.mesh.position.z = m.lift * e;
-    m.mesh.material.clippingPlanes = cut.checked ? [cutPlane] : [];
-    m.mesh.visible = m.group === "printed" || (m.group === "bought" && bought.checked) || (m.group === "filter" && filter.checked);
+function update() {
+  const k = +$("explode").value, cut = $("cut").checked;
+  for (const s of scenes) for (const p of s.parts) {
+    const n = p.userData.name;
+    p.position.z = look[n][1] * k;
+    p.visible = n === "filter" ? $("filter").checked : printed.has(n) || $("bought").checked;
+    for (const m of p.userData.mats) m.clippingPlanes = cut ? [plane] : [];
   }
 }
-for (const el of [explode, cut, bought, filter]) el.addEventListener("input", apply);
-apply();
-
-const resize = new ResizeObserver(() => {
-  const w = fig.clientWidth, h = fig.clientHeight;
-  renderer.setSize(w, h, false);
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
-});
+function show(print) {
+  if (!printing) camera.userData.dir = camera.position.clone().sub(controls.target);
+  printing = print;
+  $("v-asm").setAttribute("aria-pressed", !print);
+  $("v-print").setAttribute("aria-pressed", print);
+  $("s1").textContent = print ? "seen from below, red needs supports" : "one-piece head";
+  $("s2").textContent = print ? "seen from below, red is short bridges" : "deck and skirt ring";
+  for (const id of ["explode", "cut", "bought", "filter"]) $(id).disabled = print;
+  frameCamera();
+}
+$("v-asm").onclick = () => show(false);
+$("v-print").onclick = () => show(true);
+$("explode").oninput = () => { camera.userData.dir = camera.position.clone().sub(controls.target); update(); frameCamera(); };
+for (const id of ["cut", "bought", "filter"]) $(id).onchange = () => { update(); draw(); };
+controls.addEventListener("change", draw);
+const resize = new ResizeObserver(() => { if (!printing) camera.userData.dir = camera.position.lengthSq() ? camera.position.clone().sub(controls.target) : undefined; frameCamera(); });
+update();
 resize.observe(fig);
-
-renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+status.textContent = "Drag to turn both";
 }
 </script>
 </body>

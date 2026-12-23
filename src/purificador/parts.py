@@ -20,9 +20,11 @@ from .params import (
     FILTER,
     HEAD,
     JACK,
+    KNOB,
     M3_SCREW,
     OLED,
     PERF,
+    SPLIT,
 )
 
 BOTTOM = (Align.CENTER, Align.CENTER, Align.MIN)
@@ -85,11 +87,11 @@ class HeadLayout:
 
     @property
     def oled_centre(self) -> tuple[float, float]:
-        return -15.0, -(self.pocket_half_out + self.oled_frame_half + 0.3)
+        return HEAD.oled_x_mm, -(self.pocket_half_out + self.oled_frame_half + 0.3)
 
     @property
     def encoder_shaft(self) -> tuple[float, float]:
-        return 24.0, self.front_bay_mid_y + 2.0
+        return HEAD.encoder_x_mm, self.front_bay_mid_y + 2.0
 
     @property
     def jack_z(self) -> float:
@@ -246,14 +248,50 @@ def cord_clip(cup: Part, r_out: float, height: float) -> Part:
 
 
 def knob() -> Part:
-    r = 12.0
-    h = 16.0
-    bore_depth = 12.0
-    body = cylinder(r, h)
-    for i in range(24):
-        x, y = rotated(i * 15, r + 0.3, 0)
-        body -= Pos(x, y, 2.0) * cylinder(0.9, h)
-    bore = cylinder(ENCODER.shaft_d_mm / 2 + 0.15, bore_depth)
-    flat_keep = ENCODER.shaft_flat_mm + 0.15 - ENCODER.shaft_d_mm / 2
-    bore -= Pos(flat_keep, 0, 0) * Box(ENCODER.shaft_d_mm, ENCODER.shaft_d_mm + 1, bore_depth, align=(Align.MIN, Align.CENTER, Align.MIN))
+    r = KNOB.d_mm / 2
+    body = cylinder(r, KNOB.height_mm)
+    for i in range(KNOB.flutes):
+        x, y = rotated(i * 360 / KNOB.flutes, r + 0.3, 0)
+        body -= Pos(x, y, KNOB.plain_rim_mm) * cylinder(KNOB.flute_r_mm, KNOB.height_mm)
+    bore = cylinder(ENCODER.shaft_d_mm / 2 + KNOB.bore_clear_mm, KNOB.bore_depth_mm)
+    flat_keep = ENCODER.shaft_flat_mm + KNOB.bore_clear_mm - ENCODER.shaft_d_mm / 2
+    bore -= Pos(flat_keep, 0, 0) * Box(
+        ENCODER.shaft_d_mm, ENCODER.shaft_d_mm + 1, KNOB.bore_depth_mm, align=(Align.MIN, Align.CENTER, Align.MIN)
+    )
     return body - Pos(0, 0, -0.01) * bore
+
+
+def split_screw_centres() -> list[tuple[float, float]]:
+    return [rotated(a, SPLIT.screw_r_mm, 0) for a in SPLIT.screw_angles_deg]
+
+
+def head_deck() -> Part:
+    """Everything above the floor's underside. Prints floor-down, so every seat is a top surface."""
+    L = LAYOUT
+    deck = head() & (Pos(0, 0, L.z_floor_bottom) * cylinder(L.r_out + 1, L.z_top))
+    for x, y in split_screw_centres():
+        deck -= Pos(x, y, L.z_floor_bottom - 0.01) * cylinder(M3_SCREW.clear_d_mm / 2, HEAD.floor_mm + 0.02)
+    for x, y in L.fan_hole_centres:
+        deck += Pos(x, y, L.z_floor_bottom + FAN.screw_head_recess_mm) * cylinder(
+            FAN.screw_clear_d_mm / 2 + 0.05, SPLIT.bridge_skin_mm
+        )
+    return deck
+
+
+def skirt_ring() -> Part:
+    """Skirt and lower outer wall, joined by a flange that screws up against the deck. Prints flange-down."""
+    L = LAYOUT
+    outer = ring(L.r_in, L.r_out, L.z_floor_bottom)
+    skirt = ring(L.skirt_r_in, L.skirt_r_in + HEAD.skirt_wall_mm, L.z_floor_bottom)
+    flange = Pos(0, 0, L.z_floor_bottom - SPLIT.flange_mm) * ring(L.skirt_r_in, L.r_out, SPLIT.flange_mm)
+    body = outer + skirt + flange
+    channel = Pos(0, 0, L.z_floor_bottom - SPLIT.lug_h_mm) * ring(L.skirt_r_in, L.r_out, SPLIT.lug_h_mm)
+    for angle, (x, y) in zip(SPLIT.screw_angles_deg, split_screw_centres()):
+        block = Pos(x, y, L.z_floor_bottom - SPLIT.lug_h_mm) * (
+            Rot(0, 0, angle) * Box(30, SPLIT.lug_w_mm, SPLIT.lug_h_mm, align=BOTTOM)
+        )
+        body += block & channel
+        body -= Pos(x, y, L.z_floor_bottom - M3_SCREW.insert_hole_depth_mm) * cylinder(
+            M3_SCREW.insert_hole_d_mm / 2, M3_SCREW.insert_hole_depth_mm + 0.01
+        )
+    return body

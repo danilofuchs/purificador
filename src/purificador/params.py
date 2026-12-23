@@ -74,6 +74,12 @@ class Encoder:
     shaft_d_mm: float = 6.0
     shaft_flat_mm: float = 4.5
     below_lid_mm: float = 18.0
+    pcb_offset_x_mm: float = 4.0
+    # Typical EC11 with a 20 mm shaft, measured up from the underside of the lid. Not in the brief: measure.
+    bushing_d_mm: float = 7.0
+    bushing_len_mm: float = 7.0
+    shaft_len_mm: float = 20.0
+    shaft_flat_len_mm: float = 10.0
 
 
 @dataclass(frozen=True)
@@ -116,6 +122,21 @@ class Head:
     wire_notch_w_mm: float = 8.0
     wire_notch_h_mm: float = 5.0
     lid_boss_offset_mm: float = 62.0
+    oled_x_mm: float = -15.0
+    encoder_x_mm: float = 24.0
+
+
+@dataclass(frozen=True)
+class SplitHead:
+    """Support-free proposal: the head cut at the floor's underside, with the skirt as its own ring."""
+
+    flange_mm: float = 3.0
+    lug_h_mm: float = 7.5
+    lug_w_mm: float = 11.0
+    screw_r_mm: float = 106.0
+    screw_angles_deg: tuple[float, ...] = (30.0, 100.0, 150.0, 210.0, 270.0, 330.0)
+    # Closes the bottom of each fan-screw hole so the recess prints as a bridge; the screw pierces it.
+    bridge_skin_mm: float = 0.3
 
 
 @dataclass(frozen=True)
@@ -132,6 +153,18 @@ class Base:
     clip_depth_mm: float = 9.0
 
 
+@dataclass(frozen=True)
+class Knob:
+    d_mm: float = 24.0
+    height_mm: float = 16.0
+    bore_depth_mm: float = 12.0
+    bore_clear_mm: float = 0.15
+    flutes: int = 24
+    flute_r_mm: float = 0.9
+    plain_rim_mm: float = 2.0
+    above_lid_mm: float = 1.5
+
+
 FILTER = Filter()
 FAN = Fan()
 EVA = Eva()
@@ -144,3 +177,5 @@ JACK = DcJack()
 S8 = SenseairS8()
 HEAD = Head()
 BASE = Base()
+KNOB = Knob()
+SPLIT = SplitHead()
