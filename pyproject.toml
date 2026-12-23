@@ -1,0 +1,19 @@
+[project]
+name = "purificador"
+version = "0.1.0"
+description = "DIY HEPA purifier: parametric CAD and ESPHome firmware"
+authors = [
+    { name = "Danilo Campana Fuchs", email = "danilo_fuchs@hotmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "build123d>=0.14.0",
+    "matplotlib>=3.11.2",
+    "networkx>=3.7",
+    "shapely>=2.2.0",
+    "trimesh>=5.2.2",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"

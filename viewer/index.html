@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purifier head model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm engineering plate, measured and plain.
+   IDEA: a technical drawing sheet with the model as its large figure.
+   PICTURE: the live 3D assembly, explodable and cut open.
+   COLOUR and TYPE: white sheet, ink, prussian for printed parts, carmine accent; Literata.
+   LAYOUT: figure left at ~65%, narrow notes column right; stacked under 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ef);--mute:light-dark(#5a6270,#9aa3b2);--line:light-dark(#d9dde4,#2a2f38);--prussian:#0b4f8a;--carmine:#c1121f;--panel:light-dark(#f6f7f9,#161a21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:600;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.sheet{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:24px;align-items:start}
+.fig{position:relative;height:min(72vh,640px);min-height:380px;border:1px solid var(--line);border-radius:6px;background:var(--panel);overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+#status{position:absolute;left:14px;bottom:12px;font-size:13px;color:var(--mute)}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:12px}
+.controls label{display:flex;gap:8px;align-items:center;font-size:15px;min-height:44px;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--prussian)}
+input[type=range]{width:160px;accent-color:var(--prussian)}
+aside h2{font-size:20px;font-weight:600;margin:0 0 8px}
+aside section{border-top:1px solid var(--line);padding:14px 0}
+aside section:first-child{border-top:0;padding-top:0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.key{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:baseline}
+.warn{border-left:3px solid var(--carmine);padding:8px 12px;background:var(--panel);font-size:15px}
+ul{padding-left:18px;margin:6px 0}li{margin:3px 0}
+@media(max-width:900px){.sheet{grid-template-columns:1fr}.fig{height:60vh}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Purifier head: one printed unit holds fan, ESP32 and controls</h1>
+<p class="sub">Xiaomi Mi 2/3 filter (Ø200 × 293 mm) capped by a Ø224 mm head with the 140 mm fan in a sealed pocket and four electronics bays around it. Drag to orbit, scroll to zoom.</p>
+<div class="sheet">
+<div>
+<div class="fig" id="fig"><div id="status">Loading models…</div></div>
+<div class="controls">
+<label>Explode <input type="range" id="explode" min="0" max="1" step="0.01" value="0"></label>
+<label><input type="checkbox" id="cut"> Cut in half</label>
+<label><input type="checkbox" id="bought" checked> Bought parts</label>
+<label><input type="checkbox" id="filter" checked> Filter</label>
+</div>
+</div>
+<aside>
+<section>
+<p class="warn">Nominal dimensions. Measure the filter, OLED, encoder, ESP32 and DC jack when they arrive, then rebuild before printing.</p>
+</section>
+<section>
+<h2>Printed parts (PETG)</h2>
+<table>
+<thead><tr><th>Part</th><th>Size, mm</th><th>Solid g</th></tr></thead>
+<tbody id="parts"><tr><td colspan="3">Loading…</td></tr></tbody>
+</table>
+</section>
+<section>
+<h2>Bays around the fan</h2>
+<table><tbody id="bays"></tbody></table>
+</section>
+<section>
+<h2>Seals and fasteners</h2>
+<ul>
+<li>EVA 12×3 on the skirt's inner wall: radial seal on the filter rim.</li>
+<li>EVA 12×3 under the floor, between the fan hole and the screw heads: face seal.</li>
+<li>No gasket under the fan: the walled pocket makes any leak recirculate clean air.</li>
+<li>4× fan screws 5×10 from below through Ø5.4 holes, heads recessed into the floor.</li>
+<li>The head sits on the filter by weight; lift it off to change the filter. The cord clips into the base.</li>
+<li>Lid: 4× M3×6 into M3×D5×L4 inserts. ESP32 perfboard: 2× M3×6.</li>
+</ul>
+</section>
+</aside>
+</div>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+{
+const PETG_G_PER_CM3 = 1.27;
+const howToPrint = {
+  head: "upside down, supports on plate",
+  lid: "top face down",
+  base: "as is",
+  knob: "top face down",
+};
+const bays = [
+  ["Left", "ESP32 on 58 × 30 perfboard, 2 standoffs"],
+  ["Front", "OLED window and encoder, both through the lid"],
+  ["Back", "DC jack, MP1584, polyfuse, capacitors"],
+  ["Right", "walled off and vented: SenseAir S8 (CO₂). PM2.5 goes in an external pod"],
+];
+document.getElementById("bays").innerHTML = bays.map(([b, t]) => `<tr><td>${b}</td><td>${t}</td></tr>`).join("");
+
+const THREE = await import("three");
+const { OrbitControls } = await import("three/addons/controls/OrbitControls.js");
+
+const fig = document.getElementById("fig");
+const status = document.getElementById("status");
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.localClippingEnabled = true;
+fig.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 1, 5000);
+camera.up.set(0, 0, 1);
+camera.position.set(520, -620, 380);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0, -90);
+controls.enableDamping = true;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.4));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(300, -400, 600);
+scene.add(sun);
+
+const cutPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+const models = [
+  { name: "head", colour: 0x0b4f8a, group: "printed", lift: 0 },
+  { name: "lid", colour: 0x3f7fc0, group: "printed", lift: 90 },
+  { name: "knob", colour: 0xc1121f, group: "printed", lift: 120 },
+  { name: "base", colour: 0x0b4f8a, group: "printed", lift: -80 },
+  { name: "filter", colour: 0x9fc3e6, group: "filter", lift: -40, opacity: 0.55 },
+  { name: "fan", colour: 0x444444, group: "bought", lift: 45 },
+  { name: "perfboard", colour: 0x2e8b57, group: "bought", lift: 60 },
+  { name: "esp32", colour: 0x1f1f1f, group: "bought", lift: 60 },
+  { name: "oled", colour: 0xe0a000, group: "bought", lift: 75 },
+  { name: "encoder", colour: 0x8a2a2a, group: "bought", lift: 75 },
+  { name: "jack", colour: 0x8a5a2b, group: "bought", lift: 30 },
+  { name: "s8", colour: 0x6b4c9a, group: "bought", lift: 30 },
+];
+
+function decode(b64, Type) {
+  const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  return new Type(bytes.buffer);
+}
+
+const response = await fetch("models/models.json");
+const total = Number(response.headers.get("Content-Length")) || 0;
+const reader = response.body.getReader();
+const chunks = [];
+let received = 0;
+for (;;) {
+  const { done, value } = await reader.read();
+  if (done) break;
+  chunks.push(value);
+  received += value.length;
+  status.textContent = `Loading models… ${Math.round(received / 1024)} KB${total ? ` of ${Math.round(total / 1024)} KB` : ""}`;
+}
+const { meshes, parts } = JSON.parse(new TextDecoder().decode(await new Blob(chunks).arrayBuffer()));
+document.getElementById("parts").innerHTML = parts.map(p => {
+  const name = p.name[0].toUpperCase() + p.name.slice(1);
+  return `<tr><td>${name}<br><small style="color:var(--mute)">${howToPrint[p.name] ?? ""}</small></td><td class="n">${p.size_mm.join(" × ")}</td><td class="n">${Math.round(p.volume_cm3 * PETG_G_PER_CM3)}</td></tr>`;
+}).join("");
+for (const m of models) {
+  const data = meshes[m.name];
+  if (!data) continue;
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(decode(data.positions, Float32Array), 3));
+  geometry.setIndex(new THREE.BufferAttribute(decode(data.indices, Uint32Array), 1));
+  geometry.computeVertexNormals();
+  const material = new THREE.MeshStandardMaterial({
+    color: m.colour, roughness: 0.6, metalness: 0.05, side: THREE.DoubleSide,
+    transparent: !!m.opacity, opacity: m.opacity ?? 1, clippingPlanes: [],
+  });
+  m.mesh = new THREE.Mesh(geometry, material);
+  scene.add(m.mesh);
+}
+status.textContent = "";
+
+const explode = document.getElementById("explode");
+const cut = document.getElementById("cut");
+const bought = document.getElementById("bought");
+const filter = document.getElementById("filter");
+
+function apply() {
+  const e = Number(explode.value);
+  for (const m of models) {
+    if (!m.mesh) continue;
+    m.mesh.position.z = m.lift * e;
+    m.mesh.material.clippingPlanes = cut.checked ? [cutPlane] : [];
+    m.mesh.visible = m.group === "printed" || (m.group === "bought" && bought.checked) || (m.group === "filter" && filter.checked);
+  }
+}
+for (const el of [explode, cut, bought, filter]) el.addEventListener("input", apply);
+apply();
+
+const resize = new ResizeObserver(() => {
+  const w = fig.clientWidth, h = fig.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+});
+resize.observe(fig);
+
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+}
+</script>
+</body>
+</html>
